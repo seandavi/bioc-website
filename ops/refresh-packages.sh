@@ -21,6 +21,7 @@
 # pipeline/refresh_check.py gates the upload: a drop of more than 2% in any
 # release/repository, or a record without since, DownloadRank or releases
 # (an ADD_RELEASE version included), fails the run with nothing uploaded. So does any pipeline failure.
+# ALLOW_DROP="<release>/<repo> ..." accepts a drop you have checked is real, for one run.
 #
 # Every snapshot this replaces is kept under $WORK/snapshots, so any build
 # can be traced back to the exact data it was built from.
