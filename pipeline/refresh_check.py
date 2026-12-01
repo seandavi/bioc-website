@@ -9,6 +9,11 @@ MAX_DROP fewer packages, or a record lacks a field the landing pages need.
 Both are how an input that moved or came back empty shows up
 (bioc-infrastructure#103): the pipeline writes the records without it rather
 than failing.
+
+ALLOW_DROP="3.25/workflows ..." accepts the drop for those release/repos, for
+one run, once you have checked the repository really shrank (right after a
+release, the new devel's repositories refill as BBS builds them). The field
+checks still apply.
 """
 
 import json
@@ -27,7 +32,7 @@ def load(data_dir, version, repo):
         return json.load(fh)
 
 
-def problems(old, new):
+def problems(old, new, allow=()):
     """Why NEW must not replace OLD, one line each; empty when it may. Prints counts."""
     out = []
     def releases(d):
@@ -41,7 +46,7 @@ def problems(old, new):
         for repo in REPOS:
             a, b = (load(old, v, repo) if v in before else None), load(new, v, repo)
             print(f"  {v} {repo:<16} {len(a) if a is not None else '(new)':>5} -> {len(b):>5}", file=sys.stderr)
-            if a is not None and len(b) < (1 - MAX_DROP) * len(a):
+            if a is not None and len(b) < (1 - MAX_DROP) * len(a) and f"{v}/{repo}" not in allow:
                 out.append(f"{v}/{repo}: {len(a)} -> {len(b)} packages, "
                            f"more than {MAX_DROP:.0%} fewer")
             for field in FIELDS:
@@ -53,7 +58,7 @@ def problems(old, new):
 def main(argv=None):
     old, new = argv or sys.argv[1:]
     print(f"package counts, {old} -> {new}:", file=sys.stderr)
-    if bad := problems(old, new):
+    if bad := problems(old, new, os.environ.get("ALLOW_DROP", "").split()):
         print("REFUSING TO UPLOAD:\n  " + "\n  ".join(bad), file=sys.stderr)
         return 1
     print("package data checks passed", file=sys.stderr)
