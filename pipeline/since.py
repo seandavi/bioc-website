@@ -69,8 +69,8 @@ def releases(where, version, repo):
     return [[v, merged[v]] for v in sorted(merged, key=version_key, reverse=True)]
 
 
-def manifest_lists(cfg, url=MANIFEST, also=()):
-    """{release: software.txt} for every release in config.yaml's release_dates
+def manifest_lists(cfg, url=MANIFEST, also=(), name="software.txt"):
+    """{release: software.txt, or `name`} for every release in config.yaml's release_dates
     plus devel (and `also`), read from one shallow clone of the manifest repo.
     A release with no branch (before 1.6) is left out, as the legacy Rules
     file did.
@@ -88,7 +88,7 @@ def manifest_lists(cfg, url=MANIFEST, also=()):
         out = {}
         for v in versions:
             for branch in ["RELEASE_" + v.replace(".", "_")] + (["devel"] if v == versions[-1] else []):
-                r = subprocess.run(["git", "-C", d, "show", f"{branch}:software.txt"],
+                r = subprocess.run(["git", "-C", d, "show", f"{branch}:{name}"],
                                    capture_output=True, text=True)
                 if r.returncode == 0:
                     out[v] = r.stdout
