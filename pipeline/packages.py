@@ -224,7 +224,7 @@ def previous_records(out, bioc, repo):
 
 
 def software_only(bioc, others):
-    """The universes also hold experiment-data and workflow packages, which
+    """The universes also hold experiment-data and workflow packages and books, which
     Bioconductor publishes in other repositories; a package belongs to exactly
     one repository, so r-universe records named in any other repository's set
     are not software. Packages that failed to build this cycle are in no
@@ -505,8 +505,15 @@ def main(argv=None):
             provenance[repo] = "VIEWS (circular)"
 
     if args.software_origin == "runiverse":
+        # Books, which the site publishes under /books/. From the manifest: the
+        # books repository has no VIEWS, and its PACKAGES lacks those that don't build.
+        books = since.manifest_first({args.bioc: since.manifest_lists(
+            cfg, also=(args.bioc,), name="books.txt").get(args.bioc, "")})
+        if not books:
+            print(f"  ! no books in the manifest for {args.bioc}: they stay in software", file=sys.stderr)
         repos["bioc"] = software_only(
-            repos["bioc"], [set(repos[r]) | set(from_views(args.bioc, r, branch)) for r in REPOS[1:]])
+            repos["bioc"],
+            [set(repos[r]) | set(from_views(args.bioc, r, branch)) for r in REPOS[1:]] + [set(books)])
 
     # Optional: without it the pages just show no R Script, README, INSTALL or
     # LICENSE links, NEWS as r-universe sees it, r-universe's vignettes for

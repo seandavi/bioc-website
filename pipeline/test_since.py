@@ -144,6 +144,13 @@ class Manifest(unittest.TestCase):
                              {"1.6": "Package: old\n", "3.24": "Package: rel\n"})
             self.assertEqual(manifest_lists(cfg, url=f"file://{d}", also=("3.25",)),
                              {"1.6": "Package: old\n", "3.24": "Package: rel\n", "3.25": "Package: new\n"})
+            # Another list, on the branches that have it (bioc-infrastructure#229).
+            with open(f"{d}/books.txt", "w") as fh:
+                fh.write("Package: OSCA\n")
+            git("add", "books.txt")
+            git("commit", "-q", "-m", "books")
+            self.assertEqual(manifest_lists(cfg, url=f"file://{d}", name="books.txt"),
+                             {"3.24": "Package: OSCA\n"})
 
 
 class Packaged(unittest.TestCase):
